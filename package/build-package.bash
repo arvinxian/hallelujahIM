@@ -14,23 +14,23 @@ pushd ${PROJECT_ROOT}
 sh build.sh
 popd
 
-rm -f /tmp/hallelujah-*.pkg
-rm -rf /tmp/hallelujah/build/release/root/
-mkdir -p /tmp/hallelujah/build/release/root
-cp -R /tmp/hallelujah/build/release/hallelujah.app /tmp/hallelujah/build/release/root/
+rm -f /tmp/hallelujahxyIM-*.pkg
+rm -rf /tmp/hallelujahxyIM/build/release/root/
+mkdir -p /tmp/hallelujahxyIM/build/release/root
+cp -R /tmp/hallelujahxyIM/build/release/hallelujahxyIM.app /tmp/hallelujahxyIM/build/release/root/
 
 
 # Allow overriding postinstall-action via env var (e.g. PKG_POSTINSTALL_ACTION=logout)
 POSTINSTALL_ACTION="${PKG_POSTINSTALL_ACTION:-none}"
 sed "s/__POSTINSTALL_ACTION__/${POSTINSTALL_ACTION}/" \
     "${PROJECT_ROOT}/package/PackageInfo" \
-    > /tmp/hallelujah/build/release/PackageInfo
+    > /tmp/hallelujahxyIM/build/release/PackageInfo
 
 pkgbuild \
-    --info /tmp/hallelujah/build/release/PackageInfo \
-    --root "/tmp/hallelujah/build/release/root" \
-    --identifier "github.dongyuwei.inputmethod.hallelujahInputMethod" \
+    --info /tmp/hallelujahxyIM/build/release/PackageInfo \
+    --root "/tmp/hallelujahxyIM/build/release/root" \
+    --identifier "github.dongyuwei.inputmethod.hallelujahxyIM" \
     --version ${Version} \
     --install-location "/Library/Input Methods" \
     --scripts "${PROJECT_ROOT}/package/scripts" \
-    /tmp/hallelujah-${Version}-${GitHash}.pkg
+    /tmp/hallelujahxyIM-${Version}-${GitHash}.pkg

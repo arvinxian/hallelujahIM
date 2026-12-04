@@ -12,8 +12,8 @@ RimeEngine *rimeEngine;
 
 CandidatePanel *sharedCandidates;
 
-static const unsigned char kInstallLocation[] = "/Library/Input Methods/hallelujah.app";
-static NSString *const kSourceID = @"github.dongyuwei.inputmethod.hallelujahInputMethod";
+static const unsigned char kInstallLocation[] = "/Library/Input Methods/hallelujahxyIM.app";
+static NSString *const kSourceID = @"github.dongyuwei.inputmethod.hallelujahxyIM";
 
 void registerInputSource() {
     CFURLRef installedLocationURL =
@@ -81,7 +81,7 @@ extern "C" void startRimeEngine() {
         return;
     }
     NSString *sharedDataDir = [[[NSBundle mainBundle] sharedSupportPath] stringByAppendingPathComponent:@"rime-data"];
-    NSString *userDataDir = [NSHomeDirectory() stringByAppendingPathComponent:@"Library/Application Support/hallelujah/rime"];
+    NSString *userDataDir = [NSHomeDirectory() stringByAppendingPathComponent:@"Library/Application Support/hallelujahxyIM/rime"];
     [rimeEngine startWithSharedDataDir:sharedDataDir userDataDir:userDataDir];
 
     // Loading the schema costs ~30 ms on the first session, which otherwise

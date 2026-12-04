@@ -123,7 +123,7 @@
 		7A1E00000000000000000016 /* librime.1.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; name = librime.1.dylib; path = librime/dist/lib/librime.1.dylib; sourceTree = "<group>"; };
 		7A1E00000000000000000017 /* rime-data */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "rime-data"; path = "rime-data"; sourceTree = "<group>"; };
 		8D1107310486CEB800E47090 /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
-		8D1107320486CEB800E47090 /* hallelujah.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = hallelujah.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		8D1107320486CEB800E47090 /* hallelujahxyIM.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = hallelujahxyIM.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A11122233401 /* CandidatePanelState.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = CandidatePanelState.m; path = src/CandidatePanelState.m; sourceTree = "<group>"; };
 		A11122233402 /* CandidatePanel.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = CandidatePanel.m; path = src/CandidatePanel.m; sourceTree = "<group>"; };
 		A11122233403 /* TestCandidatePanelState.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = TestCandidatePanelState.mm; sourceTree = "<group>"; };
@@ -234,7 +234,7 @@
 		19C28FACFE9D520D11CA2CBB /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				8D1107320486CEB800E47090 /* hallelujah.app */,
+				8D1107320486CEB800E47090 /* hallelujahxyIM.app */,
 				3802CD7922CE034100A7E2F9 /* Tests.xctest */,
 			);
 			name = Products;
@@ -364,7 +364,7 @@
 			name = hallelujah;
 			productInstallPath = "$(HOME)/Applications";
 			productName = NumberInput;
-			productReference = 8D1107320486CEB800E47090 /* hallelujah.app */;
+			productReference = 8D1107320486CEB800E47090 /* hallelujahxyIM.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -640,7 +640,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = us.erlang.Tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/hallelujah.app/Contents/MacOS/hallelujah";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/hallelujahxyIM.app/Contents/MacOS/hallelujahxyIM";
 			};
 			name = Debug;
 		};
@@ -690,7 +690,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = us.erlang.Tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/hallelujah.app/Contents/MacOS/hallelujah";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/hallelujahxyIM.app/Contents/MacOS/hallelujahxyIM";
 			};
 			name = Release;
 		};
@@ -711,8 +711,8 @@
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @loader_path/../Frameworks";
 				LIBRARY_SEARCH_PATHS = "$(SRCROOT)/librime/dist/lib";
 				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
-				PRODUCT_BUNDLE_IDENTIFIER = github.dongyuwei.inputmethod.hallelujahInputMethod;
-				PRODUCT_NAME = hallelujah;
+				PRODUCT_BUNDLE_IDENTIFIER = github.dongyuwei.inputmethod.hallelujahxyIM;
+				PRODUCT_NAME = hallelujahxyIM;
 				"USER_HEADER_SEARCH_PATHS[arch=*]" = "\"${PODS_ROOT}/\"/**";
 				WRAPPER_EXTENSION = app;
 				ZERO_LINK = YES;
@@ -735,8 +735,8 @@
 				LIBRARY_SEARCH_PATHS = "$(SRCROOT)/librime/dist/lib";
 				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
 				ONLY_ACTIVE_ARCH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = github.dongyuwei.inputmethod.hallelujahInputMethod;
-				PRODUCT_NAME = hallelujah;
+				PRODUCT_BUNDLE_IDENTIFIER = github.dongyuwei.inputmethod.hallelujahxyIM;
+				PRODUCT_NAME = hallelujahxyIM;
 				"USER_HEADER_SEARCH_PATHS[arch=*]" = "\"${PODS_ROOT}/\"/**";
 				WRAPPER_EXTENSION = app;
 			};

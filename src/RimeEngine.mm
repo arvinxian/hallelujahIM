@@ -41,7 +41,7 @@ static NSInteger utf16LengthOfBytes(const char *utf8, NSInteger byteLength) {
     if (![fileManager fileExistsAtPath:userDataDir]) {
         [fileManager createDirectoryAtPath:userDataDir withIntermediateDirectories:YES attributes:nil error:nil];
     }
-    NSString *logDir = [NSTemporaryDirectory() stringByAppendingPathComponent:@"hallelujah.rime.log"];
+    NSString *logDir = [NSTemporaryDirectory() stringByAppendingPathComponent:@"hallelujahxyIM.rime.log"];
     if (![fileManager fileExistsAtPath:logDir]) {
         [fileManager createDirectoryAtPath:logDir withIntermediateDirectories:YES attributes:nil error:nil];
     }
@@ -50,7 +50,7 @@ static NSInteger utf16LengthOfBytes(const char *utf8, NSInteger byteLength) {
     traits.shared_data_dir = sharedDataDir.UTF8String;
     traits.user_data_dir = userDataDir.UTF8String;
     traits.log_dir = logDir.UTF8String;
-    traits.app_name = "im.hallelujah.rime";
+    traits.app_name = "im.hallelujahxyIM.rime";
     traits.min_log_level = 2; // ERROR, keep the IME quiet
 
     _api->setup(&traits);

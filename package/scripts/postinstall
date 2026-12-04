@@ -5,17 +5,17 @@ login_uid=`/usr/bin/id -u "${login_user}"`
 USER_HOME=$(eval echo ~${login_user})
 
 # stop any running instance
-pkill -9 hallelujah 2>/dev/null || true
+pkill -9 hallelujahxyIM 2>/dev/null || true
 sleep 1
-pkill -9 hallelujah 2>/dev/null || true
+pkill -9 hallelujahxyIM 2>/dev/null || true
 
 # remove stale per-user copy
-rm -rf "${USER_HOME}/Library/Input Methods/hallelujah.app/" 2>/dev/null || true
+rm -rf "${USER_HOME}/Library/Input Methods/hallelujahxyIM.app/" 2>/dev/null || true
 
 # copy the english dictionary to writable user directory
-DB_DIR="${USER_HOME}/Library/Application Support/hallelujah"
+DB_DIR="${USER_HOME}/Library/Application Support/hallelujahxyIM"
 mkdir -p "${DB_DIR}"
-cp "/Library/Input Methods/hallelujah.app/Contents/Resources/words_with_frequency_and_translation_and_ipa.sqlite3" "${DB_DIR}/"
+cp "/Library/Input Methods/hallelujahxyIM.app/Contents/Resources/words_with_frequency_and_translation_and_ipa.sqlite3" "${DB_DIR}/"
 # pinyin input is now backed by librime; the old pinyin db is obsolete
 rm -f "${DB_DIR}/pinyin_data.sqlite3"
 chown -R "${login_user}" "${DB_DIR}"
@@ -30,7 +30,7 @@ launchctl asuser "${login_uid}" sudo -u "${login_user}" killall -HUP cfprefsd 2>
 # leaves duplicate entries in the system Input Sources menu.
 # Must run inside the user's Aqua launchd session for TIS changes to persist.
 launchctl asuser "${login_uid}" sudo -u "${login_user}" \
-    "/Library/Input Methods/hallelujah.app/Contents/MacOS/hallelujah" --deactivate 2>/dev/null || true
+    "/Library/Input Methods/hallelujahxyIM.app/Contents/MacOS/hallelujahxyIM" --deactivate 2>/dev/null || true
 
 # Let HIToolbox flush the deactivation before we re-register.
 launchctl asuser "${login_uid}" sudo -u "${login_user}" killall -HUP cfprefsd 2>/dev/null || true
@@ -40,7 +40,7 @@ sleep 1
 # (plain `sudo -u` runs outside the user's GUI session and TIS changes don't
 # persist correctly there, which leaves the IME in a half-registered state)
 launchctl asuser "${login_uid}" sudo -u "${login_user}" \
-    "/Library/Input Methods/hallelujah.app/Contents/MacOS/hallelujah" --install
+    "/Library/Input Methods/hallelujahxyIM.app/Contents/MacOS/hallelujahxyIM" --install
 
 # refresh again so System Settings reflects the new enabled/selected state
 launchctl asuser "${login_uid}" sudo -u "${login_user}" killall -HUP cfprefsd 2>/dev/null || true
@@ -51,4 +51,4 @@ launchctl asuser "${login_uid}" sudo -u "${login_user}" killall -HUP cfprefsd 2>
 launchctl asuser "${login_uid}" sudo -u "${login_user}" \
     killall imklaunchagent TextInputSwitcher TextInputMenuAgent 2>/dev/null || true
 
-echo "hallelujah input method registered and activated successfully" > /tmp/hallelujah-postinstall
+echo "hallelujahxyIM input method registered and activated successfully" > /tmp/hallelujahxyIM-postinstall

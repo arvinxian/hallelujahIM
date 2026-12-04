@@ -51,7 +51,7 @@ Pinyin candidate ordering is shared by three components:
 
 This input method uses two SQLite databases, queried via FMDB (SQLite wrapper):
 
-1. **English and pinyin dictionary**: `~/Library/Application Support/hallelujah/words_with_frequency_and_translation_and_ipa.sqlite3`
+1. **English and pinyin dictionary**: `~/Library/Application Support/hallelujahxyIM/words_with_frequency_and_translation_and_ipa.sqlite3`
    - `words`: ~140,402 English words with frequency, Chinese translation, and IPA
    - `cedict_pinyin`: pinyin to candidate words (Chinese entries and English glosses), looked up on demand when pinyin is typed in English mode
    - Copied from the app bundle on first launch. The database carries a `PRAGMA user_version`; when the copy in the user directory does not match the bundled one (for example after an upgrade adds a table) it is replaced on startup, stale `-wal`/`-shm` files included
@@ -84,13 +84,13 @@ This input method uses two SQLite databases, queried via FMDB (SQLite wrapper):
    - Uses the luna_pinyin (朙月拼音) schema, Simplified Chinese output by default (OpenCC t2s)
    - Cycle into pinyin mode via right Command key
    - Schema and dictionary data live in the app bundle at `Contents/SharedSupport/rime-data/`
-   - Deployment runs automatically on first launch (artifacts go to `~/Library/Application Support/hallelujah/rime/`)
+   - Deployment runs automatically on first launch (artifacts go to `~/Library/Application Support/hallelujahxyIM/rime/`)
    - librime is a prebuilt universal library, downloaded and embedded via `scripts/get-librime.sh`
    - Base schema and dictionary data come from the pinned Rime projects listed in `scripts/get-rime-data.sh`; `essay.txt` remains the unmodified rime-essay frequency data
    - `rime-data/cs_ai.dict.yaml` is the `cs_ai.dict.yaml.gz` asset from [mizorewww/rime-qwen-freq v0.4.0](https://github.com/mizorewww/rime-qwen-freq/releases/tag/v0.4.0) (MIT license), with CS/AI term frequencies calibrated offline using Qwen3-14B-Base; no model runs at input time
    - `luna_pinyin.extended.dict.yaml` combines `luna_pinyin` and `cs_ai` through `import_tables`; the fetch script pins the release and verifies the archive's SHA-256 before unpacking it
 
-3. **Substitutions database**: `~/Library/Application Support/hallelujah/substitutions.sqlite3`
+3. **Substitutions database**: `~/Library/Application Support/hallelujahxyIM/substitutions.sqlite3`
    - Stores user-defined Text-Expander substitution rules
    - Manage via the native Preferences window (`src/PreferencesWindowController.m`)
    - Preserved across installs/updates (not overwritten)

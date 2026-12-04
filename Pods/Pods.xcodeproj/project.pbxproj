@@ -12,8 +12,9 @@
 		06BCDDE08C148024F75AC922D6EF1A58 /* FMDatabaseAdditions.m in Sources */ = {isa = PBXBuildFile; fileRef = B64423DE0666B92DF36B3A1234BF3870 /* FMDatabaseAdditions.m */; };
 		0AE9E0DC52A7C82B00E90EB2DCEFA2F6 /* NSString+MDCLevenshteinDistance.h in Headers */ = {isa = PBXBuildFile; fileRef = 68277D1760057CB5C67DA408A0999D00 /* NSString+MDCLevenshteinDistance.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		1EB0F9BC9841E472E1B6E1B0ADD3007C /* FMDB-dummy.m in Sources */ = {isa = PBXBuildFile; fileRef = DF36F79703B38C3EB057453BF5ABB931 /* FMDB-dummy.m */; };
+		2BFCB6D30C1EB75DD1CBA9CF562E1808 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A817F3A98A49B4529CDD6DAAB6BA52C9 /* Cocoa.framework */; };
+		33DED73D2DDE5B220AA42D0E47508F5E /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A817F3A98A49B4529CDD6DAAB6BA52C9 /* Cocoa.framework */; };
 		34947996FF88FF6EE3CFB27ED269A39C /* Pods-hallelujah-umbrella.h in Headers */ = {isa = PBXBuildFile; fileRef = 96DB6634027FF7BD7AD5768157EBCB7D /* Pods-hallelujah-umbrella.h */; settings = {ATTRIBUTES = (Public, ); }; };
-		3B6B9B73538EDBCFBC78DBAD08EE0908 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9EE00D34B275026D4656C738BED5A001 /* Cocoa.framework */; };
 		3FF12F392FFAD45A9D62C9E746937E26 /* FMDatabaseQueue.h in Headers */ = {isa = PBXBuildFile; fileRef = A118FC2107C7ACC30F95845E77C5108C /* FMDatabaseQueue.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		42472B58B9949DBDD04A64DFBE718428 /* NSString+MDCCompare.m in Sources */ = {isa = PBXBuildFile; fileRef = 7FE2078C221FACA84E56EE436607277C /* NSString+MDCCompare.m */; settings = {COMPILER_FLAGS = "-DOS_OBJECT_USE_OBJC=0"; }; };
 		44C178291042CCCBF8468DBFED51E74B /* Pods-Tests-umbrella.h in Headers */ = {isa = PBXBuildFile; fileRef = 81C7FBE72750BD29980317ABC5FDEFE2 /* Pods-Tests-umbrella.h */; settings = {ATTRIBUTES = (Public, ); }; };
@@ -28,10 +29,9 @@
 		83D606A78D12DD7520D4A2ED67EBF4C2 /* FMDatabaseQueue.m in Sources */ = {isa = PBXBuildFile; fileRef = BFBBCCE0EFD765607C6ED6050F97DE66 /* FMDatabaseQueue.m */; };
 		84003797893EFA995C60954863772BAA /* NSString+MDCDamerauLevenshteinDistance.h in Headers */ = {isa = PBXBuildFile; fileRef = 9CD345448C990E32B6B8B596A9A90411 /* NSString+MDCDamerauLevenshteinDistance.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		8BF90C8E63B886657A08BD62F78CC57C /* FMResultSet.h in Headers */ = {isa = PBXBuildFile; fileRef = E17D27CD8FA3633F924C287F8903B4D3 /* FMResultSet.h */; settings = {ATTRIBUTES = (Public, ); }; };
-		8E7BED50B40C82DCC4B13161B822B5A8 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9EE00D34B275026D4656C738BED5A001 /* Cocoa.framework */; };
 		91898C9672493E98117C81B4DE27F2AC /* FMDatabaseAdditions.h in Headers */ = {isa = PBXBuildFile; fileRef = E38E0052EFBC9C7B005E19523302DA9D /* FMDatabaseAdditions.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		956FA7AAEDE8343694661EC577A8D234 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A817F3A98A49B4529CDD6DAAB6BA52C9 /* Cocoa.framework */; };
 		97DE7672B0943F648B8EAF7414286699 /* FMResultSet.m in Sources */ = {isa = PBXBuildFile; fileRef = 7761070CDE463D624D1B1A82EEB2A81A /* FMResultSet.m */; };
-		9C9B76ABB32F8D7AB441B42FFFE92A87 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9EE00D34B275026D4656C738BED5A001 /* Cocoa.framework */; };
 		9D44F5E650F3CEC1BC93A939729217BC /* FMDatabasePool.h in Headers */ = {isa = PBXBuildFile; fileRef = 737D0790821A3A6E342E1BA76B38BFE1 /* FMDatabasePool.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		AC8B2028B465E32EE6264C089B044814 /* FMDatabase.h in Headers */ = {isa = PBXBuildFile; fileRef = C0F891E5C8797F1512BD034ADF9BC606 /* FMDatabase.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		B0B3FDF1673A11EB56BC7778C4C3B2FC /* NSString+MDCLevenshteinDistance.m in Sources */ = {isa = PBXBuildFile; fileRef = 1EFF5C851962C544C0968B5235F8DAC6 /* NSString+MDCLevenshteinDistance.m */; settings = {COMPILER_FLAGS = "-DOS_OBJECT_USE_OBJC=0"; }; };
@@ -39,9 +39,9 @@
 		BD974B1F96731E0F2B2C9822FF7159C8 /* MDCDamerauLevenshtein-dummy.m in Sources */ = {isa = PBXBuildFile; fileRef = F2FE0BF1369521ABE330DCB90ADE8679 /* MDCDamerauLevenshtein-dummy.m */; };
 		BD9DC803D8940768668C32B8604857D3 /* FMDatabasePool.m in Sources */ = {isa = PBXBuildFile; fileRef = B485092F50037F385456514152ECC617 /* FMDatabasePool.m */; };
 		BE4C77A299D1EFDF6C6143B9E4B2691B /* MDCLevenshteinDistance.m in Sources */ = {isa = PBXBuildFile; fileRef = 1EF2737984CE4D981CEC6CA6C532A89A /* MDCLevenshteinDistance.m */; settings = {COMPILER_FLAGS = "-DOS_OBJECT_USE_OBJC=0"; }; };
+		D12C22F4BC1721E1E98DF192DD7CB95C /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A817F3A98A49B4529CDD6DAAB6BA52C9 /* Cocoa.framework */; };
 		D673F9D6210D748CEFFA392F9140EB06 /* NSString+MDCDamerauLevenshteinDistance.m in Sources */ = {isa = PBXBuildFile; fileRef = 1B59C8D055DC0564F1203500DA44C9F9 /* NSString+MDCDamerauLevenshteinDistance.m */; settings = {COMPILER_FLAGS = "-DOS_OBJECT_USE_OBJC=0"; }; };
 		DB9FED18D21395201EAE3BB66BEE4EAA /* MDCLevenshteinDistance.h in Headers */ = {isa = PBXBuildFile; fileRef = 0A62BE1AC9523CA9FE0E408430AD695A /* MDCLevenshteinDistance.h */; settings = {ATTRIBUTES = (Project, ); }; };
-		E49BB99B7394AFF01A53D692A9D0EA7F /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9EE00D34B275026D4656C738BED5A001 /* Cocoa.framework */; };
 		E9DE0CCC562C50CD2D2967CD742FF9FF /* FMDatabase.m in Sources */ = {isa = PBXBuildFile; fileRef = 84C2471DE931424DA626C4735A81F115 /* FMDatabase.m */; };
 		FA3AD35166B18FF3CA541FD4512DA019 /* MDCDistanceMatrix.m in Sources */ = {isa = PBXBuildFile; fileRef = CD08D3CC0286F3649457B22FB540FDB8 /* MDCDistanceMatrix.m */; settings = {COMPILER_FLAGS = "-DOS_OBJECT_USE_OBJC=0"; }; };
 		FF9F93754C3FC08E4558B6282566DE26 /* MDCDamerauLevenshtein-umbrella.h in Headers */ = {isa = PBXBuildFile; fileRef = 8179F690A0238D808D95984BB477D52A /* MDCDamerauLevenshtein-umbrella.h */; settings = {ATTRIBUTES = (Public, ); }; };
@@ -122,11 +122,11 @@
 		9CD345448C990E32B6B8B596A9A90411 /* NSString+MDCDamerauLevenshteinDistance.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; name = "NSString+MDCDamerauLevenshteinDistance.h"; path = "MDCDamerauLevenshtein/Categories/NSString+MDCDamerauLevenshteinDistance.h"; sourceTree = "<group>"; };
 		9D940727FF8FB9C785EB98E56350EF41 /* Podfile */ = {isa = PBXFileReference; explicitFileType = text.script.ruby; includeInIndex = 1; indentWidth = 2; lastKnownFileType = text; name = Podfile; path = ../Podfile; sourceTree = SOURCE_ROOT; tabWidth = 2; xcLanguageSpecificationIdentifier = xcode.lang.ruby; };
 		9DAA84DDDF4E916560E2DB05AD6D22D9 /* MDCDamerauLevenshtein-Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = "MDCDamerauLevenshtein-Info.plist"; sourceTree = "<group>"; };
-		9EE00D34B275026D4656C738BED5A001 /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.0.sdk/System/Library/Frameworks/Cocoa.framework; sourceTree = DEVELOPER_DIR; };
 		9EE921196B9C6A7B7BB2CA2CDF1DD1EA /* Pods-Tests.modulemap */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.module; path = "Pods-Tests.modulemap"; sourceTree = "<group>"; };
 		9EF194DC2938337CC02355EEFD6C4E95 /* Pods-Tests-frameworks.sh */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.script.sh; path = "Pods-Tests-frameworks.sh"; sourceTree = "<group>"; };
 		A118FC2107C7ACC30F95845E77C5108C /* FMDatabaseQueue.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; name = FMDatabaseQueue.h; path = src/fmdb/FMDatabaseQueue.h; sourceTree = "<group>"; };
 		A3A80BA70CFB7F75C5391BEBBBA8C9DA /* FMDB */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; name = FMDB; path = FMDB.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		A817F3A98A49B4529CDD6DAAB6BA52C9 /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk/System/Library/Frameworks/Cocoa.framework; sourceTree = DEVELOPER_DIR; };
 		AFBB659033E5F273577638251D3D5315 /* MDCDamerauLevenshtein-prefix.pch */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "MDCDamerauLevenshtein-prefix.pch"; sourceTree = "<group>"; };
 		B42D5823715880EE405CFB1B95775FC8 /* Pods-hallelujah-frameworks.sh */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.script.sh; path = "Pods-hallelujah-frameworks.sh"; sourceTree = "<group>"; };
 		B485092F50037F385456514152ECC617 /* FMDatabasePool.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; name = FMDatabasePool.m; path = src/fmdb/FMDatabasePool.m; sourceTree = "<group>"; };
@@ -165,7 +165,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				8E7BED50B40C82DCC4B13161B822B5A8 /* Cocoa.framework in Frameworks */,
+				D12C22F4BC1721E1E98DF192DD7CB95C /* Cocoa.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -173,7 +173,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				9C9B76ABB32F8D7AB441B42FFFE92A87 /* Cocoa.framework in Frameworks */,
+				956FA7AAEDE8343694661EC577A8D234 /* Cocoa.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -181,7 +181,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				3B6B9B73538EDBCFBC78DBAD08EE0908 /* Cocoa.framework in Frameworks */,
+				33DED73D2DDE5B220AA42D0E47508F5E /* Cocoa.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -189,7 +189,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				E49BB99B7394AFF01A53D692A9D0EA7F /* Cocoa.framework in Frameworks */,
+				2BFCB6D30C1EB75DD1CBA9CF562E1808 /* Cocoa.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -268,14 +268,6 @@
 			path = "../Target Support Files/FMDB";
 			sourceTree = "<group>";
 		};
-		6CF8013CA832F8AB5DDAE0156C97FD88 /* OS X */ = {
-			isa = PBXGroup;
-			children = (
-				9EE00D34B275026D4656C738BED5A001 /* Cocoa.framework */,
-			);
-			name = "OS X";
-			sourceTree = "<group>";
-		};
 		6DB677B53EED07FFD3FC5FCD76CB545F /* Support Files */ = {
 			isa = PBXGroup;
 			children = (
@@ -332,6 +324,14 @@
 			path = FMDB;
 			sourceTree = "<group>";
 		};
+		C765B831125F085BFE257A1ED3DF80F2 /* OS X */ = {
+			isa = PBXGroup;
+			children = (
+				A817F3A98A49B4529CDD6DAAB6BA52C9 /* Cocoa.framework */,
+			);
+			name = "OS X";
+			sourceTree = "<group>";
+		};
 		CF1408CF629C7361332E53B88F7BD30C = {
 			isa = PBXGroup;
 			children = (
@@ -346,7 +346,7 @@
 		E0A1E60606E0BF6E2E10F1F01350DFE8 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
-				6CF8013CA832F8AB5DDAE0156C97FD88 /* OS X */,
+				C765B831125F085BFE257A1ED3DF80F2 /* OS X */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -541,7 +541,7 @@
 			);
 			mainGroup = CF1408CF629C7361332E53B88F7BD30C;
 			minimizedProjectReferenceProxies = 0;
-			preferredProjectObjectVersion = 77;
+			preferredProjectObjectVersion = 100;
 			productRefGroup = 00D3BA0088F836C899C91420F21106C4 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";

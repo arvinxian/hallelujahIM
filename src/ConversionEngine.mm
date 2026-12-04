@@ -108,7 +108,7 @@ NSDictionary *deserializeJSON(NSString *path) {
 }
 
 - (void)initDatabase {
-    NSString *supportDir = [NSString stringWithFormat:@"%@/Library/Application Support/hallelujah", NSHomeDirectory()];
+    NSString *supportDir = [NSString stringWithFormat:@"%@/Library/Application Support/hallelujahxyIM", NSHomeDirectory()];
     NSString *dbPath = [supportDir stringByAppendingPathComponent:@"words_with_frequency_and_translation_and_ipa.sqlite3"];
 
     NSString *sourcePath = [[NSBundle mainBundle] pathForResource:@"words_with_frequency_and_translation_and_ipa" ofType:@"sqlite3"];
@@ -180,7 +180,7 @@ NSDictionary *deserializeJSON(NSString *path) {
 }
 
 - (void)initSubstitutionDatabase {
-    NSString *supportDir = [NSString stringWithFormat:@"%@/Library/Application Support/hallelujah", NSHomeDirectory()];
+    NSString *supportDir = [NSString stringWithFormat:@"%@/Library/Application Support/hallelujahxyIM", NSHomeDirectory()];
     [[NSFileManager defaultManager] createDirectoryAtPath:supportDir withIntermediateDirectories:YES attributes:nil error:nil];
     NSString *dbPath = [supportDir stringByAppendingPathComponent:@"substitutions.sqlite3"];
 
