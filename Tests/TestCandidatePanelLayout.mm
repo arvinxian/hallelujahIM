@@ -42,10 +42,10 @@ static NSArray<NSString *> *Candidates(NSUInteger count) {
     return words;
 }
 
-// Collapsed grid renders exactly one row of cells.
-- (void)testGridCollapsedShowsOneRow {
+// The default list renders up to the visible row limit in one column.
+- (void)testDefaultListShowsVisibleRows {
     [self.panel updateCandidates:Candidates(20)];
-    XCTAssertEqualWithAccuracy(self.panel.candidateFrame.size.height, kRowHeight + 2 * kPadding, 0.5);
+    XCTAssertEqualWithAccuracy(self.panel.candidateFrame.size.height, 5 * kRowHeight + 2 * kPadding, 0.5);
 }
 
 // The gloss is a footer row, so it makes the panel taller.
@@ -74,12 +74,31 @@ static NSArray<NSString *> *Candidates(NSUInteger count) {
     XCTAssertGreaterThanOrEqual(self.panel.candidateFrame.size.width, 120);
 }
 
+- (void)testDefaultListShowsEachCandidateAnnotation {
+    NSArray *words = @[ @"one", @"two", @"three" ];
+    [self.panel updateCandidates:words annotations:@[ @"first meaning", @"second meaning", @"third meaning" ] atClient:nil];
+    CGFloat withAnnotations = self.panel.candidateFrame.size.height;
+    CGFloat widthWithAnnotations = self.panel.candidateFrame.size.width;
+
+    [self.panel updateCandidates:words annotations:@[] atClient:nil];
+    CGFloat withoutAnnotations = self.panel.candidateFrame.size.height;
+    CGFloat widthWithoutAnnotations = self.panel.candidateFrame.size.width;
+    XCTAssertEqualWithAccuracy(withAnnotations, withoutAnnotations, 0.5);
+    XCTAssertGreaterThan(widthWithAnnotations, widthWithoutAnnotations);
+}
+
+- (void)testLongCandidateAnnotationExpandsTheList {
+    NSString *explanation = @"pron. extended explanation that should remain visible on the candidate row";
+    [self.panel updateCandidates:@[ @"word" ] annotations:@[ explanation ] atClient:nil];
+    XCTAssertGreaterThan(self.panel.candidateFrame.size.width, 240);
+}
+
 - (void)testGridColumnsAreClampedToRange {
     [self.panel setGridColumns:20];
     XCTAssertEqual(self.panel.gridColumns, 9);
 
     [self.panel setGridColumns:1];
-    XCTAssertEqual(self.panel.gridColumns, 5);
+    XCTAssertEqual(self.panel.gridColumns, 1);
 
     [self.panel setGridColumns:7];
     XCTAssertEqual(self.panel.gridColumns, 7);

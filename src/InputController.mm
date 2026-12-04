@@ -281,14 +281,6 @@ static BOOL HasStrongChineseCandidates(NSArray<NSString *> *candidates) {
 - (void)syncHighlightFromPanel {
     _panelHighlight = sharedCandidates.selectedIndex;
     [self applyHighlightToComposition];
-
-    // The old IMKCandidates drove the translation popup through the
-    // candidateSelectionChanged: delegate callback, which the custom panel
-    // never fires; show the annotation for the highlighted word directly.
-    NSString *annotation = [self annotationForHighlightedCandidate];
-    if (annotation != nil) {
-        [sharedCandidates setAnnotation:annotation];
-    }
 }
 
 // Buffer and inline preedit for the highlighted candidate. Split out of
@@ -315,6 +307,17 @@ static BOOL HasStrongChineseCandidates(NSArray<NSString *> *candidates) {
         return @"";
     }
     return [engine getAnnotation:_candidates[_panelHighlight]] ?: @"";
+}
+
+- (NSArray<NSString *> *)annotationsForCandidates {
+    if (_inputMode == InputModePinyin || ![preference boolForKey:@"showTranslation"]) {
+        return @[];
+    }
+    NSMutableArray<NSString *> *annotations = [NSMutableArray arrayWithCapacity:_candidates.count];
+    for (NSString *candidate in _candidates) {
+        [annotations addObject:[engine getAnnotation:candidate] ?: @""];
+    }
+    return annotations;
 }
 
 // Commits the candidate shown on the given panel row. In pinyin mode the row
@@ -436,9 +439,9 @@ static BOOL HasStrongChineseCandidates(NSArray<NSString *> *candidates) {
         return;
     }
 
-    // One panel update for the whole keystroke. Pinyin shows no gloss, so the
-    // annotation is left as it is.
-    [sharedCandidates updateCandidates:_candidates annotation:nil atClient:_currentClient];
+    // One panel update for the whole keystroke. Pinyin candidates have no
+    // dictionary glosses.
+    [sharedCandidates updateCandidates:_candidates annotations:@[] atClient:_currentClient];
     // selection state is owned by the input method; a fresh page starts at row 0
     _panelHighlight = 0;
 
@@ -502,7 +505,7 @@ static BOOL HasStrongChineseCandidates(NSArray<NSString *> *candidates) {
         // the same panel update, so the panel is laid out once per keystroke
         // instead of three times.
         _panelHighlight = 0;
-        [sharedCandidates updateCandidates:_candidates annotation:[self annotationForHighlightedCandidate] atClient:_currentClient];
+        [sharedCandidates updateCandidates:_candidates annotations:[self annotationsForCandidates] atClient:_currentClient];
         [self applyHighlightToComposition];
         return YES;
     }
@@ -565,7 +568,7 @@ static BOOL HasStrongChineseCandidates(NSArray<NSString *> *candidates) {
         if (convertedString && convertedString.length > 0) {
             [self candidates:sender]; // custom panel does not pull candidates itself
             _panelHighlight = 0;
-            [sharedCandidates updateCandidates:_candidates annotation:[self annotationForHighlightedCandidate] atClient:_currentClient];
+            [sharedCandidates updateCandidates:_candidates annotations:[self annotationsForCandidates] atClient:_currentClient];
             [self applyHighlightToComposition];
         } else {
             [self reset];

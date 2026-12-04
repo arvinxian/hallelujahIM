@@ -83,7 +83,7 @@ static const CGFloat kMaxTableHeight = 160;
     commitWithSpace.state = [preference boolForKey:@"commitWordWithSpace"] ? NSControlStateValueOn : NSControlStateValueOff;
 
     NSPopUpButton *gridColumns = [[NSPopUpButton alloc] init];
-    for (NSInteger n = 5; n <= 9; n++) {
+    for (NSInteger n = kCandidateGridMinColumns; n <= kCandidateGridMaxColumns; n++) {
         [gridColumns addItemWithTitle:[NSString stringWithFormat:@"%ld", (long)n]];
         gridColumns.lastItem.tag = n;
     }
@@ -122,7 +122,7 @@ static const CGFloat kMaxTableHeight = 160;
     NSScrollView *scroll = [self substitutionsScrollView];
     NSStackView *fieldRow = [self substitutionsFieldRow];
 
-    NSView *columnsRow = [self formRowWithControl:gridColumns label:@"Grid columns (5-9)"];
+    NSView *columnsRow = [self formRowWithControl:gridColumns label:@"Grid columns (1-9)"];
     NSView *skinRow = [self formRowWithControl:skin label:@"Skin"];
     NSView *positionRow = [self formRowWithControl:pinyinPosition label:@"Pinyin raw input candidate position"];
 

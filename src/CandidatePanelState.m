@@ -26,6 +26,7 @@ static const NSInteger kGridVisibleRows = 5;
     if (self) {
         _candidates = [candidates copy];
         _gridColumns = MAX(kCandidateGridMinColumns, MIN(columns, kCandidateGridMaxColumns));
+        _gridIsExpanded = _gridColumns == 1;
     }
     return self;
 }
@@ -51,6 +52,9 @@ static const NSInteger kGridVisibleRows = 5;
 }
 
 - (NSInteger)gridRenderedRowCount {
+    if (self.gridColumns == 1) {
+        return MIN(self.gridTotalRows, self.gridVisibleRows);
+    }
     if (!self.gridIsExpanded) {
         return 1;
     }
@@ -59,6 +63,14 @@ static const NSInteger kGridVisibleRows = 5;
 
 - (void)gridMoveDown {
     if (self.candidates.count == 0) {
+        return;
+    }
+    if (self.gridColumns == 1) {
+        self.gridIsExpanded = YES;
+        if (self.gridActiveRow < self.gridTotalRows - 1) {
+            self.gridActiveRow++;
+        }
+        [self clampGridVisibleWindow];
         return;
     }
     if (!self.gridIsExpanded) {
@@ -74,6 +86,13 @@ static const NSInteger kGridVisibleRows = 5;
 
 - (void)gridMoveUp {
     if (!self.gridIsExpanded || self.candidates.count == 0) {
+        return;
+    }
+    if (self.gridColumns == 1) {
+        if (self.gridActiveRow > 0) {
+            self.gridActiveRow--;
+        }
+        [self clampGridVisibleWindow];
         return;
     }
     if (self.gridActiveRow == 0) {
@@ -110,6 +129,13 @@ static const NSInteger kGridVisibleRows = 5;
 - (NSInteger)indexForDigit:(NSInteger)digit {
     if (digit < 1 || digit > 9) {
         return NSNotFound;
+    }
+    if (self.gridColumns == 1) {
+        NSInteger row = self.gridVisibleRowOffset + digit - 1;
+        if (row >= self.gridTotalRows || digit > self.gridRenderedRowCount) {
+            return NSNotFound;
+        }
+        return row;
     }
     if (digit - 1 >= [self columnCountForRow:self.gridActiveRow]) {
         return NSNotFound;

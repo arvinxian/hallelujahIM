@@ -38,6 +38,10 @@
 // in place (pinyin mode shows none).
 - (void)updateCandidates:(NSArray<NSString *> *)candidates annotation:(NSString *)annotation atClient:(id<IMKTextInput>)client;
 
+// Updates the candidates and places each glossary after its candidate on the
+// same row. Pass an empty array when the current input mode has no translations.
+- (void)updateCandidates:(NSArray<NSString *> *)candidates annotations:(NSArray<NSString *> *)annotations atClient:(id<IMKTextInput>)client;
+
 - (void)showAtClient:(id<IMKTextInput>)client;
 - (void)hide;
 

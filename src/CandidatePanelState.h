@@ -1,31 +1,30 @@
 #import <Foundation/Foundation.h>
 
-// Grid columns are clamped to this range: digits 1-9 are the selection keys, so
-// a row wider than 9 columns would hold cells that no key can reach, and below 5
-// there is no reason to have a grid at all.
+// Grid columns are clamped to this range. One column is the default list
+// layout, while wider layouts remain available for users who prefer a grid.
 enum {
-    kCandidateGridMinColumns = 5,
+    kCandidateGridMinColumns = 1,
     kCandidateGridMaxColumns = 9,
-    kCandidateGridDefaultColumns = 7,
+    kCandidateGridDefaultColumns = 1,
 };
 
 // Pure navigation state for the grid candidate panel: no AppKit, fully
 // testable.
 //
-// Candidates are laid out `gridColumns` per row.
+// Candidates are laid out `gridColumns` per row. One column is a vertical
+// list and stays expanded while it is visible.
 // - Left/Right cycle `gridActiveColumn` within the active row (wraps).
-// - Down expands the grid on the first press (without moving); on
-//   subsequent presses it moves the active row down one, scrolling the
-//   visible window when the row leaves it.
-// - Up moves the active row up; from row 0 while expanded it collapses.
+// - In a multi-column grid, Down expands on the first press and subsequent
+//   presses move the active row down. Up collapses from row 0.
+// - In the one-column list, Up and Down move through candidates directly.
 //
 // Every update resets to row 0 / column 0 (the input method clears the
 // highlight whenever candidates refresh), navigation happens between updates.
 @interface CandidatePanelState : NSObject
 
 @property(nonatomic, readonly) NSArray<NSString *> *candidates;
-@property(nonatomic, readonly) NSInteger gridColumns;     // grid: cells per row, 5-9
-@property(nonatomic, readonly) NSInteger gridVisibleRows; // grid: rows in window
+@property(nonatomic, readonly) NSInteger gridColumns;     // grid: cells per row, 1-9
+@property(nonatomic, readonly) NSInteger gridVisibleRows; // rows in window
 
 - (instancetype)initWithCandidates:(NSArray<NSString *> *)candidates;
 
@@ -34,13 +33,13 @@ enum {
 - (instancetype)initWithCandidates:(NSArray<NSString *> *)candidates columns:(NSInteger)columns;
 
 // Grid navigation.
-- (void)gridMoveDown;  // expands when collapsed, otherwise moves down a row
-- (void)gridMoveUp;    // collapses at row 0, otherwise moves up a row
+- (void)gridMoveDown;  // moves down, expanding multi-column grids first
+- (void)gridMoveUp;    // moves up, collapsing multi-column grids at row 0
 - (void)gridMoveRight; // cycles within the active row
 - (void)gridMoveLeft;
 
-// 1-based selection key: the column within the active grid row. NSNotFound
-// when no candidate is reachable at that position.
+// 1-based selection key. In a list it selects a visible row. In a grid it
+// selects a column within the active row.
 - (NSInteger)indexForDigit:(NSInteger)digit;
 
 @property(nonatomic, readonly) NSInteger selectedIndex; // absolute index of the highlight, 0 when empty
@@ -49,6 +48,6 @@ enum {
 @property(nonatomic, readonly) NSInteger gridActiveColumn;
 @property(nonatomic, readonly) NSInteger gridVisibleRowOffset;
 @property(nonatomic, readonly) NSInteger gridTotalRows;
-@property(nonatomic, readonly) NSInteger gridRenderedRowCount; // 1 when collapsed, else up to gridVisibleRows
+@property(nonatomic, readonly) NSInteger gridRenderedRowCount; // visible rows
 
 @end

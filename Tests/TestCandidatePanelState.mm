@@ -122,10 +122,10 @@
 
 #pragma mark - Grid column count
 
-- (void)testGridColumnsDefaultToSeven {
+- (void)testGridColumnsDefaultToOne {
     CandidatePanelState *s = [self gridWithCount:15];
-    XCTAssertEqual(s.gridColumns, 7);
-    XCTAssertEqual(s.gridTotalRows, 3);
+    XCTAssertEqual(s.gridColumns, 1);
+    XCTAssertEqual(s.gridTotalRows, 15);
 }
 
 - (void)testGridColumnsAreClampedToRange {
@@ -164,17 +164,23 @@
     XCTAssertEqual(s.gridVisibleRowOffset, 3); // active row kept inside the 5-row window
 }
 
-- (void)testColumnsBelowMinimumClampToFive {
+- (void)testColumnsCanUseSingleList {
     CandidatePanelState *s = [self gridWithCount:11 columns:1];
-    XCTAssertEqual(kCandidateGridMinColumns, 5);
-    XCTAssertEqual(s.gridColumns, 5);   // 1 column is not a useful grid
-    XCTAssertEqual(s.gridTotalRows, 3); // 5 + 5 + 1
-    [s gridMoveDown];                   // expand
-    [s gridMoveDown];                   // row 1
-    XCTAssertEqual(s.selectedIndex, 5);
-    [s gridMoveDown]; // row 2 holds a single cell
-    XCTAssertEqual([s indexForDigit:1], 10);
-    XCTAssertEqual([s indexForDigit:2], NSNotFound);
+    XCTAssertEqual(kCandidateGridMinColumns, 1);
+    XCTAssertEqual(s.gridColumns, 1);
+    XCTAssertEqual(s.gridTotalRows, 11);
+    XCTAssertEqual([s indexForDigit:1], 0);
+    XCTAssertEqual([s indexForDigit:5], 4);
+    [s gridMoveDown];
+    XCTAssertEqual(s.selectedIndex, 1);
+    XCTAssertEqual([s indexForDigit:1], 0);
+    XCTAssertEqual([s indexForDigit:5], 4);
+    for (NSInteger i = 0; i < 6; i++) {
+        [s gridMoveDown];
+    }
+    XCTAssertEqual(s.gridVisibleRowOffset, 3);
+    XCTAssertEqual([s indexForDigit:1], 3);
+    XCTAssertEqual([s indexForDigit:5], 7);
 }
 
 - (void)testEmptyCandidatesAreSafe {

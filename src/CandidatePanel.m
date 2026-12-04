@@ -26,8 +26,9 @@ static const CGFloat kMinCellWidth = 44;     // per-cell floor when the display 
 static const CGFloat kMaxCellWidth = 150;    // a single cell never grows wider than this
 static const CGFloat kNumberGapFontSize = 5; // gap between a digit and its word, in the key font
 static const CGFloat kFallbackLineHeight = 20;
-static const CGFloat kFooterGap = 5;        // space above the translation footer
-static const CGFloat kMaxFooterWidth = 240; // widest the footer grows before wrapping
+static const CGFloat kFooterGap = 5; // space above the translation footer
+static const CGFloat kPanelScreenMargin = 24;
+static const CGFloat kFallbackMaxPanelWidth = 640;
 
 static NSColor *PanelColor(int r, int g, int b, CGFloat alpha) {
     return [NSColor colorWithCalibratedRed:r / 255.0 green:g / 255.0 blue:b / 255.0 alpha:alpha];
@@ -49,8 +50,10 @@ static const CGFloat kCellInset = (kPadding + kCellPadding) * 2;
 @property(nonatomic, copy) NSString *skin;
 
 // Translation/IPA summary for the highlighted candidate, drawn as a single
-// bottom row. Empty string renders no footer (panel collapses back).
+// bottom row for the legacy grid API.
 @property(nonatomic, copy) NSString *annotation;
+// Per-candidate translation/IPA summaries for the default one-column list.
+@property(nonatomic, copy) NSArray<NSString *> *annotations;
 
 // Derived measurements and the text attributes they are built from. A single
 // keystroke used to measure the same cells several times (preferredSize,
@@ -74,14 +77,21 @@ static const CGFloat kCellInset = (kPadding + kCellPadding) * 2;
 @property(nonatomic, strong) NSDictionary *gapAttrs;
 @property(nonatomic, strong) NSDictionary *gapAttrsActive;
 @property(nonatomic, strong) NSDictionary *detailAttrs;
+@property(nonatomic, strong) NSDictionary *detailAttrsActive;
 
 - (NSAttributedString *)cellText:(NSString *)text number:(NSInteger)number active:(BOOL)active;
+- (NSAttributedString *)listCellTextForIndex:(NSInteger)index number:(NSInteger)number active:(BOOL)active;
 - (NSArray<NSNumber *> *)gridColumnWidths;
 - (CGFloat)maxGridCellWidthForColumns:(NSInteger)columns;
 - (CGFloat)footerHeight;
 - (CGFloat)footerHeightForWidth:(CGFloat)width;
 - (CGFloat)footerTextWidth;
+- (CGFloat)maxPanelWidth;
 - (NSString *)annotationText;
+- (NSString *)annotationTextForIndex:(NSInteger)index;
+- (CGFloat)listTextWidth;
+- (CGFloat)listHeight;
+- (CGFloat)listHeightForWidth:(CGFloat)width;
 - (void)invalidateLayoutCache;
 
 @end
@@ -139,6 +149,10 @@ static const CGFloat kCellInset = (kPadding + kCellPadding) * 2;
         NSFontAttributeName : [NSFont systemFontOfSize:12 weight:NSFontWeightRegular],
         NSForegroundColorAttributeName : ThemeColor(theme.wordColor),
     };
+    _detailAttrsActive = @{
+        NSFontAttributeName : [NSFont systemFontOfSize:12 weight:NSFontWeightRegular],
+        NSForegroundColorAttributeName : ThemeColor(theme.wordActiveColor),
+    };
 }
 
 // Drops every derived measurement; they are recomputed together on next use.
@@ -165,6 +179,14 @@ static const CGFloat kCellInset = (kPadding + kCellPadding) * 2;
     [self invalidateLayoutCache];
 }
 
+- (void)setAnnotations:(NSArray<NSString *> *)annotations {
+    if (_annotations == annotations || [_annotations isEqualToArray:annotations]) {
+        return;
+    }
+    _annotations = [annotations copy];
+    [self invalidateLayoutCache];
+}
+
 - (BOOL)isFlipped {
     return YES; // top-left origin makes row math straightforward
 }
@@ -183,8 +205,35 @@ static const CGFloat kCellInset = (kPadding + kCellPadding) * 2;
     [ThemeColor(theme.borderColor) setStroke];
     [bg stroke];
 
-    [self drawGridCellsForState:state];
-    [self drawFooterInRect:[self footerRect]];
+    if (state.gridColumns == 1) {
+        [self drawListCellsForState:state];
+        if (self.annotations.count == 0) {
+            [self drawFooterInRect:[self footerRect]];
+        }
+    } else {
+        [self drawGridCellsForState:state];
+        if (self.annotations.count == 0) {
+            [self drawFooterInRect:[self footerRect]];
+        }
+    }
+}
+
+- (void)drawListCellsForState:(CandidatePanelState *)state {
+    NSInteger rowOffset = state.gridVisibleRowOffset;
+    NSInteger rowCount = state.gridRenderedRowCount;
+    CGFloat width = self.bounds.size.width;
+    CGFloat y = 0;
+    for (NSInteger row = 0; row < rowCount; row++) {
+        NSInteger index = rowOffset + row;
+        if (index >= (NSInteger)state.candidates.count) {
+            break;
+        }
+        BOOL active = index == state.selectedIndex;
+        NSAttributedString *cell = [self listCellTextForIndex:index number:row + 1 active:active];
+        NSRect cellRect = NSMakeRect(0, y, width, kRowHeight);
+        [self drawCellWithAttributedText:cell active:active inRect:cellRect];
+        y += kRowHeight;
+    }
 }
 
 // Grid: 5 columns per row, cells sized per column. Rendering/footer both
@@ -207,12 +256,11 @@ static const CGFloat kCellInset = (kPadding + kCellPadding) * 2;
             }
             NSRect cellRect = NSMakeRect(x, row * kRowHeight, columnWidths[col].doubleValue, kRowHeight);
             BOOL active = index == state.selectedIndex;
-            // Selection keys apply to the active grid row only: digits pick
-            // the column of the highlighted row, so numerate that row.
+            // Selection keys apply to the active grid row only in grid mode.
             NSInteger number = ((rowOffset + row) == state.gridActiveRow) ? col + 1 : 0;
-            [self drawCellWithAttributedText:[self cellText:state.candidates[index] number:number active:active]
-                                      active:active
-                                      inRect:cellRect];
+            NSAttributedString *cell = self.annotations.count > 0 ? [self listCellTextForIndex:index number:number active:active]
+                                                                  : [self cellText:state.candidates[index] number:number active:active];
+            [self drawCellWithAttributedText:cell active:active inRect:cellRect];
         }
     }
 }
@@ -252,6 +300,63 @@ static const CGFloat kCellInset = (kPadding + kCellPadding) * 2;
     }
     self.cachedAnnotationText = trimmed.count > 0 ? [trimmed componentsJoinedByString:@" · "] : nil;
     return self.cachedAnnotationText;
+}
+
+- (NSString *)annotationTextForIndex:(NSInteger)index {
+    if (index < 0 || index >= (NSInteger)self.annotations.count) {
+        return nil;
+    }
+    NSString *annotation = self.annotations[index];
+    if (annotation.length == 0) {
+        return nil;
+    }
+    NSArray *lines = [annotation componentsSeparatedByString:@"\n"];
+    NSMutableArray *trimmed = [NSMutableArray arrayWithCapacity:lines.count];
+    for (NSString *line in lines) {
+        NSString *text = [line stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet];
+        if (text.length > 0) {
+            [trimmed addObject:text];
+        }
+    }
+    return trimmed.count > 0 ? [trimmed componentsJoinedByString:@" · "] : nil;
+}
+
+- (CGFloat)listTextWidth {
+    CandidatePanelState *state = self.state;
+    if (state.candidates.count == 0) {
+        return 0;
+    }
+    CGFloat width = 0;
+    for (NSInteger index = 0; index < (NSInteger)state.candidates.count; index++) {
+        NSAttributedString *cell = [self listCellTextForIndex:index number:1 active:NO];
+        width = MAX(width, cell.size.width + kCellInset);
+    }
+    if (self.annotations.count == 0) {
+        width = MAX(width, [self footerTextWidth]);
+    }
+    return width;
+}
+
+- (CGFloat)listHeight {
+    return [self listHeightForWidth:self.bounds.size.width];
+}
+
+- (CGFloat)listHeightForWidth:(CGFloat)width {
+    CandidatePanelState *state = self.state;
+    if (state.candidates.count == 0) {
+        return 0;
+    }
+    CGFloat height = 0;
+    NSInteger rowOffset = state.gridVisibleRowOffset;
+    NSInteger rowCount = state.gridRenderedRowCount;
+    for (NSInteger row = 0; row < rowCount; row++) {
+        NSInteger index = rowOffset + row;
+        if (index >= (NSInteger)state.candidates.count) {
+            break;
+        }
+        height += kRowHeight;
+    }
+    return height;
 }
 
 // Footer sits below every candidate row, stretched across the panel width.
@@ -339,6 +444,14 @@ static const CGFloat kCellInset = (kPadding + kCellPadding) * 2;
     return [text sizeWithAttributes:self.detailAttrs].width + kPadding * 2 + kCellPadding * 2;
 }
 
+- (CGFloat)maxPanelWidth {
+    NSScreen *screen = NSScreen.mainScreen;
+    if (screen == nil) {
+        return kFallbackMaxPanelWidth;
+    }
+    return MAX(kMinPanelWidth, screen.visibleFrame.size.width - kPanelScreenMargin * 2);
+}
+
 // Per-cell width cap for a grid of `columns` columns. kMaxCellWidth keeps a
 // single long candidate from ballooning its column; the display budget keeps
 // the whole grid on screen when many columns are configured, shrinking the cap
@@ -380,7 +493,8 @@ static const CGFloat kCellInset = (kPadding + kCellPadding) * 2;
         NSInteger col = index % columns; // the column this candidate is laid out in
         // worst case: gutter present, so the word x never depends on the row
         // that happens to carry the selection keys
-        NSAttributedString *cell = [self cellText:state.candidates[index] number:col + 1 active:NO];
+        NSAttributedString *cell = self.annotations.count > 0 ? [self listCellTextForIndex:index number:col + 1 active:NO]
+                                                              : [self cellText:state.candidates[index] number:col + 1 active:NO];
         widths[col] = MAX(widths[col], cell.size.width + kCellInset);
     }
     NSMutableArray<NSNumber *> *result = [NSMutableArray arrayWithCapacity:columns];
@@ -419,6 +533,17 @@ static const CGFloat kCellInset = (kPadding + kCellPadding) * 2;
     return cell;
 }
 
+- (NSAttributedString *)listCellTextForIndex:(NSInteger)index number:(NSInteger)number active:(BOOL)active {
+    NSMutableAttributedString *cell = [[self cellText:self.state.candidates[index] number:number active:active] mutableCopy];
+    NSString *detail = [self annotationTextForIndex:index];
+    if (detail.length > 0) {
+        NSDictionary *attrs = active ? self.detailAttrsActive : self.detailAttrs;
+        [cell appendAttributedString:[[NSAttributedString alloc] initWithString:@"  " attributes:attrs]];
+        [cell appendAttributedString:[[NSAttributedString alloc] initWithString:detail attributes:attrs]];
+    }
+    return cell;
+}
+
 - (void)drawCellWithAttributedText:(NSAttributedString *)cellText active:(BOOL)active inRect:(NSRect)cellRect {
     NSSize textSize = [cellText size];
     // Left-aligned cell content; the pill hugs the text (plus padding), never
@@ -452,6 +577,24 @@ static const CGFloat kCellInset = (kPadding + kCellPadding) * 2;
         return;
     }
     NSPoint p = [self convertPoint:event.locationInWindow fromView:nil];
+    if (state.gridColumns == 1) {
+        CGFloat y = 0;
+        NSInteger rowOffset = state.gridVisibleRowOffset;
+        for (NSInteger row = 0; row < state.gridRenderedRowCount; row++) {
+            NSInteger index = rowOffset + row;
+            if (index >= (NSInteger)state.candidates.count) {
+                break;
+            }
+            if (p.y >= y && p.y < y + kRowHeight) {
+                if (self.clickHandler) {
+                    self.clickHandler(index);
+                }
+                return;
+            }
+            y += kRowHeight;
+        }
+        return;
+    }
     NSInteger columns = state.gridColumns;
     NSArray<NSNumber *> *columnWidths = [self gridColumnWidths];
 
@@ -512,13 +655,13 @@ static const CGFloat kCellInset = (kPadding + kCellPadding) * 2;
     return self;
 }
 
-// The translation/IPA gloss for the highlighted candidate. Feeding it here
-// (instead of opening a separate annotation window) lets the panel grow a
-// footer row in place; empty annotation keeps the panel at candidate rows.
+// The translation/IPA gloss for the highlighted candidate. This remains for
+// callers using the legacy single-annotation API.
 - (void)setAnnotation:(NSString *)annotation {
-    if ([self.content.annotation isEqual:annotation]) {
+    if ([self.content.annotation isEqual:annotation] && self.content.annotations.count == 0) {
         return;
     }
+    self.content.annotations = nil;
     self.content.annotation = annotation;
     [self.content setNeedsDisplay:YES];
     [self resizeToFit];
@@ -564,6 +707,7 @@ static const CGFloat kCellInset = (kPadding + kCellPadding) * 2;
 - (void)updateCandidates:(NSArray<NSString *> *)candidates annotation:(NSString *)annotation atClient:(id<IMKTextInput>)client {
     [self applyCandidates:candidates];
     if (annotation != nil) {
+        self.content.annotations = nil;
         self.content.annotation = annotation;
     }
     if (self.state.candidates.count == 0) {
@@ -577,8 +721,24 @@ static const CGFloat kCellInset = (kPadding + kCellPadding) * 2;
     [self.panel orderFront:nil];
 }
 
-// The state clamps to 5...9 columns, so read the count back from it: a caller
-// asking for 20 columns gets a 9-column panel whose digits are all reachable.
+- (void)updateCandidates:(NSArray<NSString *> *)candidates
+             annotations:(NSArray<NSString *> *)annotations
+                atClient:(id<IMKTextInput>)client {
+    [self applyCandidates:candidates];
+    self.content.annotation = nil;
+    self.content.annotations = annotations ?: @[];
+    if (self.state.candidates.count == 0) {
+        [self hide];
+        return;
+    }
+    self.lastCursorRect = [self resolveCursorRectFromClient:client];
+    [self.content setNeedsDisplay:YES];
+    [self resizeToFit];
+    [self reposition];
+    [self.panel orderFront:nil];
+}
+
+// The state clamps to 1...9 columns, so read the count back from it.
 // Assigns the ivar directly - this *is* the property's setter.
 - (void)setGridColumns:(NSInteger)columns {
     NSArray *candidates = self.state.candidates;
@@ -667,10 +827,15 @@ static const CGFloat kCellInset = (kPadding + kCellPadding) * 2;
     for (NSNumber *w in widths) {
         panelWidth += w.doubleValue;
     }
+    if (state.gridColumns == 1) {
+        CGFloat width = MAX(kMinPanelWidth, MIN([self.content listTextWidth], [self.content maxPanelWidth]));
+        CGFloat footerHeight = self.content.annotations.count == 0 ? [self.content footerHeightForWidth:width] : 0;
+        return NSMakeSize(width, [self.content listHeightForWidth:width] + footerHeight + kPadding * 2);
+    }
     // The gloss reads as one line: the panel is at least as wide as the
     // footer needs (capped, so a long translation wraps instead of sprawling
     // the HUD).
-    CGFloat footerMinWidth = MIN([self.content footerTextWidth], kMaxFooterWidth);
+    CGFloat footerMinWidth = MIN([self.content footerTextWidth], [self.content maxPanelWidth]);
     CGFloat width = MAX(MAX(kMinPanelWidth, panelWidth), footerMinWidth);
     return NSMakeSize(width, state.gridRenderedRowCount * kRowHeight + [self.content footerHeightForWidth:width] + kPadding * 2);
 }
