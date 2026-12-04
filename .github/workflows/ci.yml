@@ -47,7 +47,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          PKG="$(ls -t /tmp/hallelujah-*.pkg | head -n 1)"
+          PKG="$(ls -t /tmp/hallelujahxyIM-*.pkg | head -n 1)"
           SHA="$(git rev-parse --short HEAD)"
           TAG="build-${SHA}"
           SUBJECT="$(git log -1 --pretty=format:'%s' HEAD)"
