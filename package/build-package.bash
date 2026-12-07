@@ -14,7 +14,6 @@ pushd ${PROJECT_ROOT}
 sh build.sh
 popd
 
-rm -f /tmp/hallelujahxyIM-*.pkg
 rm -rf /tmp/hallelujahxyIM/build/release/root/
 mkdir -p /tmp/hallelujahxyIM/build/release/root
 cp -R /tmp/hallelujahxyIM/build/release/hallelujahxyIM.app /tmp/hallelujahxyIM/build/release/root/
@@ -26,7 +25,13 @@ sed "s/__POSTINSTALL_ACTION__/${POSTINSTALL_ACTION}/" \
     "${PROJECT_ROOT}/package/PackageInfo" \
     > /tmp/hallelujahxyIM/build/release/PackageInfo
 
+# Input sources must stay in the Input Methods directory when other builds exist.
+components=/tmp/hallelujahxyIM/build/release/components.plist
+pkgbuild --analyze --root /tmp/hallelujahxyIM/build/release/root "$components"
+plutil -replace 0.BundleIsRelocatable -bool false "$components"
+
 pkgbuild \
+    --component-plist "$components" \
     --info /tmp/hallelujahxyIM/build/release/PackageInfo \
     --root "/tmp/hallelujahxyIM/build/release/root" \
     --identifier "github.dongyuwei.inputmethod.hallelujahxyIM" \

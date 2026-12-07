@@ -3,7 +3,6 @@
 
 #import "ConversionEngine.h"
 
-@class MarkedTextState;
 @class PinyinCandidateRows;
 
 // The three input modes the right-Command key cycles through, in cycle order
@@ -17,21 +16,17 @@ typedef NS_ENUM(NSInteger, InputMode) {
 };
 
 @interface InputController : IMKInputController {
-    NSMutableString *_composedBuffer;
+    NSString *_composedBuffer;
     NSMutableString *_originalBuffer;
-    NSInteger _insertionIndex;
-    NSMutableArray *_candidates;
+    NSArray<NSString *> *_candidates;
     InputMode _inputMode;
     NSUInteger _rimeSession;   // RimeSessionId, 0 when no session yet
     NSInteger _panelHighlight; // highlighted candidate row
     // Row model the pinyin panel rows came from; nil outside pinyin mode. Its
     // rows are _candidates; it owns where the raw-input row sits.
     PinyinCandidateRows *_pinyinRows;
-    id _currentClient;
-    NSUInteger _lastModifiers[2];
-    NSEventType _lastEventTypes[2];
-    // Marked text last handed to the client; see MarkedTextState.
-    MarkedTextState *_markedText;
+    BOOL _hasPinyinMarkedText;
+    BOOL _rightCommandPressedAlone;
 }
 
 - (void)showIMEPreferences:(id)sender;

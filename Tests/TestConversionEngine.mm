@@ -185,6 +185,13 @@
     XCTAssertTrue([[list componentsJoinedByString:@"\n"] isEqualToString:annotation]);
 }
 
+- (void)testCandidateAnnotationsPreserveOrderCaseAndMissingWords {
+    NSArray *words = @[ @"Test", @"no-such-dictionary-word", @"a", @"test" ];
+    NSString *test = [self.engine getAnnotation:@"test"];
+    XCTAssertEqualObjects([self.engine annotationsForWords:words], (@[ test, @"", [self.engine getAnnotation:@"a"], test ]));
+    XCTAssertEqualObjects([self.engine annotationsForWords:@[]], @[]);
+}
+
 - (void)testGetSuggestionOfSpellChecker {
     NSArray *suggestions = [self.engine getSuggestionOfSpellChecker:@"aosome"];
     XCTAssertTrue([[suggestions componentsJoinedByString:@";"] isEqualToString:@"Amos;assume;awesome;assumes"]);

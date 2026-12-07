@@ -90,8 +90,6 @@ static const CGFloat kCellInset = (kPadding + kCellPadding) * 2;
 - (NSString *)annotationText;
 - (NSString *)annotationTextForIndex:(NSInteger)index;
 - (CGFloat)listTextWidth;
-- (CGFloat)listHeight;
-- (CGFloat)listHeightForWidth:(CGFloat)width;
 - (void)invalidateLayoutCache;
 
 @end
@@ -273,7 +271,9 @@ static const CGFloat kCellInset = (kPadding + kCellPadding) * 2;
         return;
     }
     self.layoutCacheValid = YES;
-    self.cachedGridColumnWidths = [self measureGridColumnWidths];
+    if (self.state.gridColumns > 1) {
+        self.cachedGridColumnWidths = [self measureGridColumnWidths];
+    }
     self.cachedFooterTextWidth = [self measureFooterTextWidth];
 }
 
@@ -327,36 +327,15 @@ static const CGFloat kCellInset = (kPadding + kCellPadding) * 2;
         return 0;
     }
     CGFloat width = 0;
-    for (NSInteger index = 0; index < (NSInteger)state.candidates.count; index++) {
-        NSAttributedString *cell = [self listCellTextForIndex:index number:1 active:NO];
+    for (NSInteger row = 0; row < state.gridRenderedRowCount; row++) {
+        NSInteger index = state.gridVisibleRowOffset + row;
+        NSAttributedString *cell = [self listCellTextForIndex:index number:row + 1 active:NO];
         width = MAX(width, cell.size.width + kCellInset);
     }
     if (self.annotations.count == 0) {
         width = MAX(width, [self footerTextWidth]);
     }
     return width;
-}
-
-- (CGFloat)listHeight {
-    return [self listHeightForWidth:self.bounds.size.width];
-}
-
-- (CGFloat)listHeightForWidth:(CGFloat)width {
-    CandidatePanelState *state = self.state;
-    if (state.candidates.count == 0) {
-        return 0;
-    }
-    CGFloat height = 0;
-    NSInteger rowOffset = state.gridVisibleRowOffset;
-    NSInteger rowCount = state.gridRenderedRowCount;
-    for (NSInteger row = 0; row < rowCount; row++) {
-        NSInteger index = rowOffset + row;
-        if (index >= (NSInteger)state.candidates.count) {
-            break;
-        }
-        height += kRowHeight;
-    }
-    return height;
 }
 
 // Footer sits below every candidate row, stretched across the panel width.
@@ -807,11 +786,13 @@ static const CGFloat kCellInset = (kPadding + kCellPadding) * 2;
 
 - (NSRect)resolveCursorRectFromClient:(id<IMKTextInput>)client {
     NSRect rect = NSZeroRect;
-    if (client != nil) {
+    @try {
         [client attributesForCharacterIndex:0 lineHeightRectangle:&rect];
-        if (!NSEqualRects(rect, NSZeroRect)) {
+        if (isfinite(rect.origin.x) && isfinite(rect.origin.y) && isfinite(rect.size.height) && rect.size.height > 0) {
             return rect;
         }
+    } @catch (NSException *exception) {
+        // Some remote text clients cannot supply caret geometry.
     }
     NSPoint mouse = NSEvent.mouseLocation;
     return NSMakeRect(mouse.x, mouse.y - kFallbackLineHeight, 0, kFallbackLineHeight);
@@ -822,15 +803,15 @@ static const CGFloat kCellInset = (kPadding + kCellPadding) * 2;
     if (state.candidates.count == 0) {
         return NSZeroSize;
     }
+    if (state.gridColumns == 1) {
+        CGFloat width = MAX(kMinPanelWidth, MIN([self.content listTextWidth], [self.content maxPanelWidth]));
+        CGFloat footerHeight = self.content.annotations.count == 0 ? [self.content footerHeightForWidth:width] : 0;
+        return NSMakeSize(width, state.gridRenderedRowCount * kRowHeight + footerHeight + kPadding * 2);
+    }
     NSArray<NSNumber *> *widths = [self.content gridColumnWidths];
     CGFloat panelWidth = 0;
     for (NSNumber *w in widths) {
         panelWidth += w.doubleValue;
-    }
-    if (state.gridColumns == 1) {
-        CGFloat width = MAX(kMinPanelWidth, MIN([self.content listTextWidth], [self.content maxPanelWidth]));
-        CGFloat footerHeight = self.content.annotations.count == 0 ? [self.content footerHeightForWidth:width] : 0;
-        return NSMakeSize(width, [self.content listHeightForWidth:width] + footerHeight + kPadding * 2);
     }
     // The gloss reads as one line: the panel is at least as wide as the
     // footer needs (capped, so a long translation wraps instead of sprawling

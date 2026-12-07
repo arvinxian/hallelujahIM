@@ -48,6 +48,7 @@
 - (NSString *)phonexEncode:(NSString *)word;
 - (NSArray *)getTranslations:(NSString *)word;
 - (NSString *)getPhoneticSymbolOfWord:(NSString *)candidateString;
+- (NSArray<NSString *> *)annotationsForWords:(NSArray<NSString *> *)words;
 - (NSString *)getAnnotation:(NSString *)word;
 - (NSArray *)sortByDamerauLevenshteinDistance:(NSArray *)original inputText:(NSString *)text;
 - (NSArray *)getSuggestionOfSpellChecker:(NSString *)buffer;

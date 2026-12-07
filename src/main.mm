@@ -108,9 +108,17 @@ int main(int argc, char *argv[]) {
         return 0;
     }
 
-    NSString *identifier = [NSBundle mainBundle].bundleIdentifier;
-    NSString *connectionName = [identifier stringByAppendingString:@"_Connection"];
-    IMKServer *server = [[IMKServer alloc] initWithName:connectionName bundleIdentifier:identifier];
+    // Hosted unit tests share the installed input method's bundle identifier.
+    __attribute__((objc_precise_lifetime)) IMKServer *server = nil;
+    if (!getenv("XCTestConfigurationFilePath")) {
+        NSBundle *bundle = [NSBundle mainBundle];
+        NSString *connectionName = [bundle objectForInfoDictionaryKey:@"InputMethodConnectionName"];
+        server = [[IMKServer alloc] initWithName:connectionName bundleIdentifier:bundle.bundleIdentifier];
+        if (!server) {
+            NSLog(@"Could not start input method server %@", connectionName);
+            return EXIT_FAILURE;
+        }
+    }
 
     initPreference();
     sharedCandidates = [[CandidatePanel alloc] init];

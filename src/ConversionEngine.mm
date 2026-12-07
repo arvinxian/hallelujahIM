@@ -403,6 +403,7 @@ NSDictionary *deserializeJSON(NSString *path) {
                 translation = [transStr componentsSeparatedByString:@"|"];
             }
         }
+        [resultSet close];
     }];
     return translation;
 }
@@ -417,28 +418,47 @@ NSDictionary *deserializeJSON(NSString *path) {
             if ([resultSet next]) {
                 ipa = [resultSet stringForColumn:@"ipa"];
             }
+            [resultSet close];
         }];
         return ipa;
     }
     return nil;
 }
 
-- (NSString *)getAnnotation:(NSString *)word {
-    NSString *input = word.lowercaseString;
-    NSArray *translation = [self getTranslations:input];
-    if (translation && translation.count > 0) {
-        NSString *translationText;
-        NSString *phoneticSymbol = [self getPhoneticSymbolOfWord:input];
-        if (phoneticSymbol.length > 0) {
-            NSArray *list = @[ [NSString stringWithFormat:@"[%@]", phoneticSymbol] ];
-            translationText = [[list arrayByAddingObjectsFromArray:translation] componentsJoinedByString:@"\n"];
-        } else {
-            translationText = [translation componentsJoinedByString:@"\n"];
-        }
-        return translationText;
-    } else {
-        return @"";
+- (NSArray<NSString *> *)annotationsForWords:(NSArray<NSString *> *)words {
+    if (words.count == 0) {
+        return @[];
     }
+    NSMutableArray *keys = [NSMutableArray arrayWithCapacity:words.count];
+    NSMutableArray *placeholders = [NSMutableArray arrayWithCapacity:words.count];
+    for (NSString *word in words) {
+        [keys addObject:word.lowercaseString];
+        [placeholders addObject:@"?"];
+    }
+    NSString *sql = [NSString
+        stringWithFormat:@"SELECT word, translation, ipa FROM words WHERE word IN (%@)", [placeholders componentsJoinedByString:@","]];
+    NSMutableDictionary *byWord = [NSMutableDictionary dictionary];
+    [_dbQueue inDatabase:^(FMDatabase *db) {
+        FMResultSet *rows = [db executeQuery:sql withArgumentsInArray:keys];
+        while ([rows next]) {
+            NSString *translation = [rows stringForColumn:@"translation"];
+            if (translation.length) {
+                NSString *word = [rows stringForColumn:@"word"];
+                NSString *ipa = [rows stringForColumn:@"ipa"];
+                NSString *gloss = [translation stringByReplacingOccurrencesOfString:@"|" withString:@"\n"];
+                byWord[word] = word.length > 3 && ipa.length ? [NSString stringWithFormat:@"[%@]\n%@", ipa, gloss] : gloss;
+            }
+        }
+    }];
+    NSMutableArray *annotations = [NSMutableArray arrayWithCapacity:words.count];
+    for (NSString *key in keys) {
+        [annotations addObject:byWord[key] ?: @""];
+    }
+    return annotations;
+}
+
+- (NSString *)getAnnotation:(NSString *)word {
+    return word ? [self annotationsForWords:@[ word ]].firstObject : @"";
 }
 
 - (NSArray *)sortByDamerauLevenshteinDistance:(NSArray *)original inputText:(NSString *)text {
@@ -502,6 +522,7 @@ NSDictionary *deserializeJSON(NSString *path) {
                 words = [joined componentsSeparatedByString:@"\n"];
             }
         }
+        [resultSet close];
     }];
     return words;
 }
